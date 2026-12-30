@@ -1,30 +1,30 @@
 
 
-#API-key setup — DO NOT hard-code your key in this cell.
+"""Loan-application decision-support experiments using an OpenAI-compatible API."""
 
 import os
 
-# --- Local (with a .env file) ---
-# from dotenv import load_dotenv
-# load_dotenv()
-# API_KEY = os.environ["GROQ_API_KEY"]
-
-#--- Google Colab (Secrets panel) ---
-from google.colab import userdata
-API_KEY = userdata.get("GROQ_API_KEY")
-
-# TODO: set API_KEY using ONE of the methods above.
-
-# OpenAI-compatible client (works for Groq and OpenAI; Gemini users see their docs):
+from dotenv import load_dotenv
 from openai import OpenAI
+
+# Load local .env values when running outside Colab. In hosted environments,
+# set GROQ_API_KEY (and optional provider/model settings) as environment vars.
+load_dotenv()
+
+API_KEY = os.getenv("GROQ_API_KEY")
+if not API_KEY:
+    raise RuntimeError(
+        "GROQ_API_KEY is missing. Add it to a local .env file or set it "
+        "in your environment before running this script."
+    )
 
 client = OpenAI(
     api_key=API_KEY,
-    base_url="https://api.groq.com/openai/v1",   # remove this line if using OpenAI itself
+    base_url=os.getenv("OPENAI_BASE_URL", "https://api.groq.com/openai/v1"),
 )
-MODEL = "llama-3.3-70b-versatile"                # or your provider's model name
+MODEL = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
 
-print("Client ready.")
+print(f"LLM client ready (model: {MODEL}).")
 
 #part 1.1
 def ask_llm(user_prompt, system_prompt="You are a helpful assistant.",
